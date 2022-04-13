@@ -43,6 +43,7 @@ An obvious implementation of this solution would be to divide the *10-second* da
 This strategy overlaps some instants of consecutive samples to increase the amount of data. Each sample is drawn with an interval gap of 0.4 seconds. Therefore, from a *10-second* snippet, we can obtain 21 samples instead of only 5. A scheme of this strategy is shown below.
 
 ![](https://i.imgur.com/dDN59Fn.png)
+
 *Scheme of the strategy used to sample 2-second intervals from a 10-second input. It was used a 0.4 seconds interval gap*.
 
 In total, we were able to extend the initial 19 *10-second* inputs to 403 *2-second* samples. This data was divided in a 8:2 ratio for training and testing. We made sure that both the training and testing datasets had the inputs evenly represented by the different users and scenarios.
@@ -52,6 +53,7 @@ In total, we were able to extend the initial 19 *10-second* inputs to 403 *2-sec
 Reading the paper [1], there was not a lot of details about the workings of the TCN or the steps to build one. We mainly researched a lot on the internet to learn the properties and the structure of the TCN. In particular [an article by Francesco Lassig](https://unit8.com/resources/temporal-convolutional-networks-and-forecasting/) [2] presented a very clear and detailed explanation of the working and construction of a TCN. We based our TCN on the same model presented.
 
 ![](https://i.imgur.com/0XoktWA.png)
+
 *Architecture of the TCN from Francesco Lassig's article [2]*
 
 We also calculated the number of residual blocks to use with the formula [2]:
@@ -67,6 +69,7 @@ Finally, the output embedding of the TCN was a 32-size vector, however, the inpu
 Similar to the TCN, the details about the implementation of this stage were not covered in the paper. Through our research, we found that a level-1 discrete wavelet transform (DWT) needs to be used for our implementation. This transform converts an input tensor to two tensors halved in size. These resultant tensors capture the frequency and location information. The output tensors are referred to as the approximation and detail coefficients [3].
 
 ![](https://upload.wikimedia.org/wikipedia/commons/4/45/Wavelets_-_DWT.png)
+
 *Level 1 Discreet wavelet transform [3]*
 
 The specific of the $g[n]$ and the $h[n]$ filters depend on the type of the DWT. In our caase, we use the Haar wavelet transform. In order to implement this, we used the [*pytorch_wavelets*](https://github.com/fbcotter/pytorch_wavelets) library by [*Fergal Cotter*](https://github.com/fbcotter) that is an implementation of various DWTs compatible for use in a pytorch network. After obtaining these 2 equal sized tensors from the DWT, each is parallely passed through a fully connected layer. It is important to note that the DWT does not have any trainable parameters as it is a predefined deterministic function. Finally, the input sample is converted to a 30-size vector output at this stage (15-size vector for each of the resultant tensor).
@@ -87,6 +90,7 @@ The training procedure followed the same specifications as used in the paper. In
 The LightGBM is used to classify the driver based on the 62-dimensional vector from the embedding model. Since this is an open source implementation, most of the overall structure of the classifier is already defined. The hyper-parameters were set as presented in Table 8 of [1], except for the metric, which we changed to "binary_logloss" since we were interested in pairwise evaluation. The remaining parameters that are not specified in table 8 were left with their default values.
 
 ![](https://i.imgur.com/gfPhcbE.png)
+
 *Hyper-parameters for LightGBM (table 8 from [1]). The metric was altered to "binary_logloss".*
 
 After the embedding model was trained, we fed the same training dataset to the embedding model to predict the embeddings. These were then used as the input for the LightGBM training. Alongside the inputs, the corresponding driver labels were also fed to the classifier.
@@ -125,5 +129,7 @@ This reproducibility project was challenging, yet an insightful and postive expe
 ----------------------------------------------
 ## References
 [1] Yang, J., Zhao, R., Zhu, M., Hallac, D., Sodnik, J., & Leskovec, J. (2021). Driver2vec: Driver Identification from Automotive Data. https://arxiv.org/abs/2102.05234
+
 [2] Francesco Lassig. Temporal Convolutional Networks and Forecasting. (2021) https://unit8.com/resources/temporal-convolutional-networks-and-forecasting/
+
 [3] Wikipedia. Discrete wavelet transform. https://en.wikipedia.org/wiki/Discrete_wavelet_transform
