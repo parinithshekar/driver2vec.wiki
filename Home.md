@@ -13,6 +13,7 @@ Even though part of the code was available online, we decided to attempt a full 
 Our approach has the final objective of reproducing the feature ablation study presented in table 5. This is done by comparing the pairwise (2-way) accuracy after removing different groups of sensors. 
 
 ![](https://i.imgur.com/MxSvXHm.png)
+
 *Table 5 from [1], showing the feature ablation study*.
 
 ## Methods
@@ -25,6 +26,7 @@ The *Driver2vec* architecture can be divided in two sequential parts:
 2. The second block corresponds to a classification task to perform the driver identification. It uses LightGBM, which is an open source implementation of gradient boosting decision trees. We will refer to this block simply as **LightGBM**. The two vectors resultant from the embedding model are concatenated into a single 62-dimensional embedding, which is then fed into the LightGBM to predict the correct driver.
 
 ![](https://i.imgur.com/tzyKRZs.png)
+
 *Deep learning architecture of Driver2vec. This diagram is based on figure 1 from [1]*.
 
 The following subsections specify how this architecture was reproduced and trained. We also enumerate the assumptions made where the paper lacked detailed information.
